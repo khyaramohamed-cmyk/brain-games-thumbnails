@@ -4,17 +4,17 @@ Usage: python3 batch3.py <folder with source thumbnails> <output folder>
 """
 import sys
 from PIL import Image, ImageDraw, ImageFilter
-from make import W, H, font, gradient, stroke_text, emoji
+from make import BLACK, W, H, font, gradient, stroke_text, emoji
 
 YELLOW = (255, 214, 0)
 P = [((180, 20, 40), (40, 0, 20)), ((20, 70, 200), (5, 10, 50)), ((110, 30, 180), (20, 0, 50)),
      ((0, 140, 110), (0, 30, 30)), ((230, 110, 0), (60, 15, 0)), ((200, 0, 120), (40, 0, 30))]
 
 
-def fit(d, text, size, width):
-    while d.textlength(text, font=font(size)) > width:
+def fit(d, text, size, width, face=BLACK):
+    while d.textlength(text, font=font(size, face)) > width:
         size -= 2
-    return font(size)
+    return font(size, face)
 
 
 def blue_panel(w, h):
@@ -52,7 +52,7 @@ def letter_tiles(word, cols):
     return out
 
 
-def make(g, lines, badge, pill, out, colors, magnifier=True, stretch=1.0):
+def make(g, lines, badge, pill, out, colors, magnifier=True, stretch=1.0, face=BLACK):
     scale = min(720 / g.width, 560 / (g.height * stretch))
     g = g.resize((int(g.width * scale), int(g.height * stretch * scale)), Image.LANCZOS)
     g = g.filter(ImageFilter.UnsharpMask(radius=2, percent=80))
@@ -70,7 +70,7 @@ def make(g, lines, badge, pill, out, colors, magnifier=True, stretch=1.0):
     rx = x0 + g.width + 45
     cx, room = (rx + W) // 2, W - rx - 45
     for (text, size, fill), y in zip(lines, (150, 262, 365)):
-        stroke_text(d, (cx, y), text, fit(d, text, size, room), fill, anchor="mm")
+        stroke_text(d, (cx, y), text, fit(d, text, size, room, face), fill, anchor="mm")
     by, r = 500, 78
     d.ellipse([cx - r - 6, by - r - 6, cx + r + 6, by + r + 6], fill="black")
     d.ellipse([cx - r, by - r, cx + r, by + r], fill=(230, 30, 40))
@@ -78,7 +78,7 @@ def make(g, lines, badge, pill, out, colors, magnifier=True, stretch=1.0):
     stroke_text(d, (cx, by - (10 if small else 0)), big, fit(d, big, 92 if small else 120, 120), "white", stroke=4, anchor="mm")
     if small:
         stroke_text(d, (cx, by + 48), small, font(30), "white", stroke=3, anchor="mm")
-    pf = fit(d, pill, 46, room - 30)
+    pf = fit(d, pill, 46, room - 30, face)
     tw = d.textlength(pill, font=pf)
     d.rounded_rectangle([cx - tw / 2 - 22, 605, cx + tw / 2 + 22, 681], 18, fill=YELLOW, outline="black", width=5)
     d.text((cx, 643), pill, font=pf, fill="black", anchor="mm")
