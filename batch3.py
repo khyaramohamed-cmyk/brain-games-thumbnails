@@ -66,7 +66,7 @@ def make(g, lines, badge, pill, out, colors, magnifier=True, stretch=1.0):
     bg.paste(g, (x0, y0))
     d.rounded_rectangle(box, 22, outline=YELLOW, width=12)
     if magnifier:
-        bg.alpha_composite(emoji("\U0001F50D", 130), (x0 + g.width - 70, y0 + g.height - 80))
+        bg.alpha_composite(emoji("\U0001F50D", 130), (x0 - 30 if magnifier == "left" else x0 + g.width - 70, y0 + g.height - 80))
     rx = x0 + g.width + 45
     cx, room = (rx + W) // 2, W - rx - 45
     for (text, size, fill), y in zip(lines, (150, 262, 365)):
